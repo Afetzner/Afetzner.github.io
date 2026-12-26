@@ -1,44 +1,35 @@
 +++
-date = '2026-01-01T20:43:30-06:00'
+date = '2026-01-01T00:00:00-00:00'
 draft = false
-title = 'This website!'
+title = 'This Website!'
 slug = "fetznerdotme"
 +++
-## You're looking at it! 
 
-### Right now!
+### You're looking at it, right now. Innit neat?
 
-#### Innit neat?!
+## Overview
+I built this site to have a portfolio, learn to host a website, and fill a gap in my web development skills, since in college I mostly left the front end to teammates.
 
-As you can see at the footer, it's made with [Hugo](https://gohugo.io/) and uses a theme [Hermit-V2](https://github.com/1bl4z3r/hermit-V2). 
-I'm not much of a front-end web developer, so I gravitate toward tools that let me focus on writing content in Markdown and generate static HTML/CSS as output.
-Because of that, this page isn’t really about front-end design---it’s about how the site is hosted and the principles behind it.
+## Key decisions
+- **Static site:** No server-side computing to run or secure. Caddy just serves files.
+- **Isolation:** Caddy ran in a rootless Podman container under a limited service account, with SELinux enforcing access controls.
+- **Cloudflare Tunnel:** It got me past my ISP's CGNAT without a static IP, and hid my home IP.
+- **Network segmentation:** The server sat on its own VLAN, with outbound traffic allowed only to Cloudflare.
+- **Move to GitHub Pages:** I gave up self-hosting so that moves and outages wouldn't take the site down.
 
-Since the website is self-hosted, my primary objectives are:
-1) Minimizing attack area
-2) Isolating the web-server should it get compromised
+## Retrospective
+I learned several ways to containerize and isolate public web services. Publishing is now easy enough that the hardest part is writing. 
 
-I'm trepid about giving away too many details about my security posture, but I feel confident enough in my stack that I can disclose the following:
 
-### Minimizing attack area
-The website is intentionally simple. 
-It's a statically served HTML/CSS/JavaScript site with no server-side application logic or database. 
-This significantly reduces the complexity and attack surface compared to a dynamic website.
+## Technical details
+The first iteration I hosted myself. My goal was to go from zero to publically visable webpage completely on my own server, while maintaining security. 
+I had a Dell tower server running Fedora server.
+The server ran a Podman rootless container, running as a service account with limited permissions, and Fedora comes with Security Enhanced Linux (SELinux) that enforces OS-level mandatory access controls. Further, the website is static, so a Caddy server serving static HTML/CSS/JavaScript was all I needed, without any server-side computing. 
 
-Public traffic is managed by a reverse proxy that
-- Hides my IP address
-- provides some protection against denial-of-service and other network attacks
-- minimizes the traffic I have to allow from the internet into my network
+I was hosting the server from my personal residence, where I would not be able to get static IP address from my internet service provider. Instead, I used cloudflared (cloudflare Daemon,) which is a reverse proxy that can connect through my ISP's CGNAT that would have blocked me otherwise. It also had the added benefit of hiding my personal IP address. 
 
-As such, the public facing part of my server does as little as possible and only as much as necessary.
+Finally, I segregated the server onto it's own VLAN with a firewall disallowing outbound connections except to the Cloudflare servers proxying the website, so should the server have been compromised, it would've had limited access to the rest of my network.
 
-### Isolating and containing the server
-The entire stack uses the principal of least privilege:
-- The web server runs in a rootless container of an unprivileged user.
-- It has only read-only access to only the files it needs.
-- It also runs with OS-level mandatory access controls.
+Evenutally, I moved the website onto a Github pages website. This was primarly so that I didn't have to worry about website downtime when I was moving, had a power/service outage, etc, but it certaintely simplified hosting it too. It also made it easier to trigger deployment to the website with pushes to the git repo that hold's the website, simplfiying CI/CD.
 
-Further, the server itself is isolated from the rest of my network using VLAN-segregation and 
-a firewall enforces minimal access to the WAN using egress filtering, and zero access to the LAN.
-
-> My design philosophy is to assume a breach will happen and minimize its impact when it does.
+Still, I am a systems engineer, not a web developer, so I wanted to minimize the effort and friction to creating new pages. I use a static site generator Hugo that lets me write in markdown, and have it automatically converted into HTML/CSS. It also lets me choose from a slew of themes and visual templates; that way I can spend minimal time trying to make the webite look nice.

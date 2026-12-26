@@ -163,3 +163,13 @@ $admonition-color: (
     "danger": $awesome,
     "bug": $folly,
     ) !default;
+
+
+// Make headings inside page content slightly darker than $text (#eeeeee)
+$heading: #dce3e2 !default;
+
+.content {
+  h1, h2, h3, h4, h5, h6 {
+    color: $heading;
+  }
+}
